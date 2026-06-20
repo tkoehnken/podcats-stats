@@ -1,39 +1,23 @@
 import { internalAction } from "./_generated/server";
 import { internal } from "./_generated/api";
+import {SpotifyApi} from "@spotify/web-api-ts-sdk"
+
+
 
 export const SHOW_ID = "1MLK42q9YcHVVu8IM8cOdw";
-const BASE_URL = "https://api.spotify.com/v1/";
 
-const getAuthToken = async (): Promise<string> => {
-  const credentials = btoa(
-    `${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`,
-  );
-  const response = await fetch("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    body: new URLSearchParams({ grant_type: "client_credentials" }),
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Authorization: `Basic ${credentials}`,
-    },
-  });
-  if (!response.ok) {
-    throw new Error(`Spotify auth failed: ${response.status} ${response.statusText}`);
-  }
-  const data = (await response.json()) as { access_token: string };
-  return data.access_token;
-};
+
+const getApi = ()=>SpotifyApi.withClientCredentials(process.env.SPOTIFY_CLIENT_ID!,process.env.SPOTIFY_CLIENT_SECRET!)
+
 
 export const syncEpisodes = internalAction({
   args: {},
   handler: async (ctx) => {
-    const token = await getAuthToken();
+    const api = getApi();
     const episodeCount = await ctx.runQuery(internal.episodes.getEpisodeCount);
 
-
-    const showResponse = await fetch(`${BASE_URL}shows/${SHOW_ID}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const showData = (await showResponse.json()) as SpotifyApi.SingleShowResponse
+     
+    const showData = await api.shows.get(SHOW_ID,"DE")
     await ctx.runMutation(internal.show.setShow, {
       spotifyId: SHOW_ID,
       name: showData.name,
@@ -46,14 +30,7 @@ export const syncEpisodes = internalAction({
     let total: number | undefined;
 
     do {
-      const url = `${BASE_URL}shows/${SHOW_ID}/episodes?offset=${offset}&limit=50`;
-      const response = await fetch(url, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) {
-        throw new Error(`Spotify request failed: ${response.status} ${response.statusText}`);
-      }
-      const data = (await response.json()) as SpotifyApi.ShowEpisodesResponse;
+      const data = await api.shows.episodes(SHOW_ID,"DE",50,offset);
       total = data.total;
 
       await ctx.runMutation(internal.episodes.insertEpisodeFromSpotify, {

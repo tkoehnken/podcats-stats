@@ -44,6 +44,7 @@ export const insertEpisodeFromSpotify = internalMutation({
           .query("episodes")
           .withIndex("by_spotifyId", (q) => q.eq("spotifyId", ep.spotifyId))
           .unique();
+        console.log("Episode with the spotify id",ep.spotifyId,ep.spotifyData.name,"already exists")
         if (exists) return;
         try {
         await ctx.db.insert("episodes", {
@@ -51,6 +52,7 @@ export const insertEpisodeFromSpotify = internalMutation({
           books: [],
           greetings: [],
         });
+        console.log("Succesfull added episode",ep.spotifyId,ep.spotifyData.name)
         } catch (e) {
           console.error("Failed to add",ep)
         }
