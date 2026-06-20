@@ -30,7 +30,7 @@
     ],
     "incremental": true,
     /* Path Aliases */
-    "baseUrl": ".",
+    "rootDir": ".",
     "paths": {
       "@/convex/*": ["./convex/*"],
       "@/*": [

@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { authTables } from "@convex-dev/auth/server";
 
 export const showSchema = {
   spotifyId: v.string(),
@@ -144,6 +145,7 @@ export const guestSchema = v.object({
 });
 
 export default defineSchema({
+  ...authTables,
   books: defineTable(bookSchema).index("by_publisherTitle", [
     "publisher",
     "title",

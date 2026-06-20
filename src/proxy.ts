@@ -1,11 +1,22 @@
-import {clerkMiddleware, createRouteMatcher} from "@clerk/nextjs/server";
+import {
+  convexAuthNextjsMiddleware,
+  createRouteMatcher,
+  nextjsMiddlewareRedirect,
+} from "@convex-dev/auth/nextjs/server";
 
+const isSignInPage = createRouteMatcher(["/auth/signin"]);
 const isProtectedRoute = createRouteMatcher(['/episodes/(.*)/edit'])
 
-export default clerkMiddleware(async (auth, req) => {
-    console.log("Test",req.url,isProtectedRoute(req))
-    if (isProtectedRoute(req)) await auth.protect()
+ 
+export default convexAuthNextjsMiddleware(async (request, { convexAuth }) => {
+  if (isSignInPage(request) && (await convexAuth.isAuthenticated())) {
+    return nextjsMiddlewareRedirect(request, "/product");
+  }
+  if (isProtectedRoute(request) && !(await convexAuth.isAuthenticated())) {
+    return nextjsMiddlewareRedirect(request, "/signin");
+  }
 });
+ 
 
 export const config = {
     matcher: [

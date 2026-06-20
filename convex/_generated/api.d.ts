@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as auth from "../auth.js";
 import type * as authors from "../authors.js";
 import type * as books from "../books.js";
 import type * as collections from "../collections.js";
@@ -15,6 +16,7 @@ import type * as crons from "../crons.js";
 import type * as episodes from "../episodes.js";
 import type * as greetings from "../greetings.js";
 import type * as guests from "../guests.js";
+import type * as http from "../http.js";
 import type * as model_books from "../model/books.js";
 import type * as model_collections from "../model/collections.js";
 import type * as model_connections from "../model/connections.js";
@@ -30,6 +32,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  auth: typeof auth;
   authors: typeof authors;
   books: typeof books;
   collections: typeof collections;
@@ -37,6 +40,7 @@ declare const fullApi: ApiFromModules<{
   episodes: typeof episodes;
   greetings: typeof greetings;
   guests: typeof guests;
+  http: typeof http;
   "model/books": typeof model_books;
   "model/collections": typeof model_collections;
   "model/connections": typeof model_connections;
